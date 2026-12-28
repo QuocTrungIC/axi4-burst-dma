@@ -40,12 +40,13 @@ module axi4_dma_master #(
 			axi.ARVALID 	<= 1'b0;
 			axi.RREADY	 	<= 1'b0;
 			current_state 	<= IDLE;
-		end else 
+		end else begin
 			current_state 	<= next_state;
 			axi.ARVALID   	<= (next_state == SEND_AR);
 			axi.RREADY    	<= (next_state == RECV_R);
 			axi.busy      	<= (next_state != IDLE);
 			axi.done      	<= (next_state == DONE);
+		end
 	end
 //Datapath
 	always_ff @(posedge axi.ACLK or negedge axi.ARESETn) begin
@@ -59,7 +60,7 @@ module axi4_dma_master #(
 				axi.ARLEN  	<= axi.cfg_burst_len;
 				beat_cnt	<= '0;
 				//To synchorus the SEND_AR state, I code it in IDLE
-			else if (current_state == RECV_R) begin
+			end else if (current_state == RECV_R) begin
 				if (axi.RVALID && axi.RREADY) begin			//current_state == RECV_R is working on DDR so it's slow, so to confirm that I check again
 					sram_buf[beat_cnt] 	<= axi.RDATA;
 					beat_cnt 			<= beat_cnt + 1;

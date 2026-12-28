@@ -33,6 +33,7 @@ interface axi4_if #(
     logic							sram_rd_en;
     logic [$clog2(SRAM_DEPTH)-1:0]	sram_rd_addr;
     logic [DATA_WIDTH-1:0]			sram_rd_data;
+`ifndef VERILATOR
 //Clocking Block
 	clocking cb_drv @(posedge ACLK);
 		default input #1step output #1ns;
@@ -52,16 +53,6 @@ interface axi4_if #(
 				 start, cfg_base_addr, cfg_burst_len, busy, done, sram_rd_en, sram_rd_addr, sram_rd_data;
 	endclocking 
 //Modport
-  //DUT
-	modport DUT (
-		input 	ACLK, ARESETn, ARREADY, 
-				RVALID, RDATA, RRESP, RLAST,
-				start, cfg_base_addr, cfg_burst_len, sram_rd_en, sram_rd_addr,
-				
-		output	ARVALID, ARADDR, ARLEN, ARSIZE, ARBURST,
-				RREADY,
-				busy, done, sram_rd_data
-	);
   //Driver
 	modport drv (
 		clocking cb_drv,
@@ -71,6 +62,17 @@ interface axi4_if #(
 	modport mon (
 		clocking cb_mon,
 		input 	 ARESETn
+	);
+`endif
+ //DUT
+	modport DUT (
+		input 	ACLK, ARESETn, ARREADY, 
+				RVALID, RDATA, RRESP, RLAST,
+				start, cfg_base_addr, cfg_burst_len, sram_rd_en, sram_rd_addr,
+				
+		output	ARVALID, ARADDR, ARLEN, ARSIZE, ARBURST,
+				RREADY,
+				busy, done, sram_rd_data
 	);
 endinterface : axi4_if
 `endif

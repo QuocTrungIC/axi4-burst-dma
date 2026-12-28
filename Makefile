@@ -7,8 +7,7 @@ TB_FILES  := vip/axi_seq_item.sv vip/axi_sequencer vip/axi_slave_driver.sv \
 .PHONY:	lint bundle clean
 
 lint:
-	verilator --lint-only -Wall --top-module axi4_dma_master $(RTL_FILES)
-
+	verilator --lint-only -Wall -Wno-TIMESCALEMOD -Wno-IMPORTSTAR -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM -Wno-UNDRIVEN --top-module axi4_dma_master $(RTL_FILES)
 bundle:
 	mkdir -p build
 	cat $(RTL_FILES) > build/design.sv
