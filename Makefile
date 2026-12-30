@@ -1,6 +1,6 @@
 RTL_FILES := rtl/axi_pkg.sv rtl/axi4_if.sv rtl/axi4_dma_master.sv
-TB_FILES  := vip/axi_seq_item.sv vip/axi_sequencer vip/axi_slave_driver.sv \
-			 vip/axi_monitor.sv vip/axi_slave_agent.sv \
+TB_FILES  := vip/axi_seq_item.sv vip/axi_sequencer vip/axi_driver.sv \
+			 vip/axi_monitor.sv vip/axi_agent.sv \
 			 tb/axi_sva.sv tb/apb_scoreboard.sv tb/axi_coverage.sv \
 			 tb/axi_sequences.sv tb/axi_environment.sv tb/axi_test.sv tb/axi_tb_top.sv
 
