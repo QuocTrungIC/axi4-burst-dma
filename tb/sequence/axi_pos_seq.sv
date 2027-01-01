@@ -17,9 +17,12 @@ class axi_pos_seq extends axi_sequence;
 			send_burst(32'h0000_0000, 8'd0);
 			send_burst(32'h0000_0100, 8'd0);
 	  	  //Burst_01
-			send_burst(target_addr, 8'd3);
-			send_burst(target_addr, 8'd7);
-			send_burst(target_addr, 8'd15);
+			send_burst(32'h0000_0000, 8'd3,   0, 0);
+			send_burst(32'h0000_0000, 8'd15,  0, 0);
+			send_burst(32'h0000_0000, 8'd64,  0, 0);
+			send_burst(32'h0000_0000, 8'd255, 0, 0);
+			send_burst(32'h0000_0FFC, 8'd0,   2, 0);
+			send_burst(32'h0000_0F00, 8'd15,  2, 0);
 	  	  //Burst_02 - Full
 	  		send_burst(32'h0000_0200, 8'd255, 0, 0);
 	  		send_burst(32'h0000_0200, 8'd255, 2, 1);
