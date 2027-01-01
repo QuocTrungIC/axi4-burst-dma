@@ -23,7 +23,7 @@ class axi_sequence extends uvm_sequence #(axi_seq_item);
 			ar_wait_cycles		== ar_wait;
 			r_wait_cycles		== r_wait;
 			inj_start_busy		== inj_busy;
-			inj_error		 	== inj_err;
+			inj_rresp_slverr	== inj_err;
 		}) `uvm_fatal(get_type_name(), "[AXI Sequence] - Can't Randomize")
 		finish_item(req);
 	endtask : send_burst

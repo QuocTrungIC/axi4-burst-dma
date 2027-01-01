@@ -8,40 +8,40 @@ module axi_tb_top;
 //--------------------------------
 	logic ACLK;
 //Interface
-	axi4_if #(32, 32, 256) axi4_dma_master (ACLK);
+	axi4_if #(32, 32, 256) axi_vif (ACLK);
 //DUT
 	axi4_dma_master dut (
-		.axi 	(axi4_dma_master.DUT)
+		.axi 	(axi_vif.DUT)
 	);
 //Assertion
 	axi_sva u_sva(
 	  //Global
-	  	.ACLK				(axi4_dma_master.ACLK)
-	  	.ARESETn			(axi4_dma_master.ARESETn)
+	  	.ACLK				(axi_vif.ACLK),
+	  	.ARESETn			(axi_vif.ARESETn),
 	  //Control
-		.start				(axi4_dma_master.start)
-		.cfg_base_addr		(axi4_dma_master.cfg_base_add)
-		.cfg_burst_len		(axi4_dma_master.cfg_burst_len)
+		.start				(axi_vif.start)
+		.cfg_base_addr		(axi_vif.cfg_base_addr),
+		.cfg_burst_len		(axi_vif.cfg_burst_len),
 	  //Status
-		.busy				(axi4_dma_master.busy)
-		.done				(axi4_dma_master.done)
+		.busy				(axi_vif.busy),
+		.done				(axi_vif.done),
 	  //Data 	
-   		.sram_rd_en			(axi4_dma_master.sram_rd_en	)
-   		.sram_rd_addr		(axi4_dma_master.sram_rd_addr)
-   		.sram_rd_data		(axi4_dma_master.sram_rd_data)
+   		.sram_rd_en			(axi_vif.sram_rd_en	),
+   		.sram_rd_addr		(axi_vif.sram_rd_addr),
+   		.sram_rd_data		(axi_vif.sram_rd_data),
       //AR Channel
-  		.ARVALID			(axi4_dma_master.ARVALID)
-    	.ARREADY			(axi4_dma_master.ARREADY)
-  		.ARADDR				(axi4_dma_master.ARADDR)
-  		.ARLEN				(axi4_dma_master.ARLEN)
-  		.ARSIZE				(axi4_dma_master.ARSIZE)
-  		.ARBURST			(axi4_dma_master.ARBURST)
+  		.ARVALID			(axi_vif.ARVALID),
+    	.ARREADY			(axi_vif.ARREADY),
+  		.ARADDR				(axi_vif.ARADDR),
+  		.ARLEN				(axi_vif.ARLEN),
+  		.ARSIZE				(axi_vif.ARSIZE),
+  		.ARBURST			(axi_vif.ARBURST),
 	  //R Channel
-  		.RREADY 			(axi4_dma_master.RREADY)
-  		.RVALID				(axi4_dma_master.RVALID)
-  		.RDATA				(axi4_dma_master.RDATA)
-  		.RRESP				(axi4_dma_master.RRESP)
-  		.RLAST				(axi4_dma_master.RLAST)
+  		.RREADY 			(axi_vif.RREADY),
+  		.RVALID				(axi_vif.RVALID),
+  		.RDATA				(axi_vif.RDATA),
+  		.RRESP				(axi_vif.RRESP),
+  		.RLAST				(axi_vif.RLAST)
 	);
 //Clock
 	initial begin
@@ -50,15 +50,16 @@ module axi_tb_top;
 	end
 //Reset
 	initial begin
-		axi4_dma_master.ARESETn = 1'b0;
+		axi_vif.ARESETn = 1'b0;
 		#25;
-		axi4_dma_master.ARESETn = 1'b1;
+		axi_vif.ARESETn = 1'b1;
+	end
 //Test
 	initial begin
 		$dumpfile("dump.vcd");
-		$dumpvars(0, tb_top);
+		$dumpvars(0, axi_tb_top);
 
-		uvm_config_db#(virtual axi4_if)::set(this, "", "vif", axi4_dma_master);
+		uvm_config_db#(virtual axi4_if)::set(null, "*", "vif", axi_vif);
 		run_test("axi_test");
 	end
 endmodule : axi_tb_top

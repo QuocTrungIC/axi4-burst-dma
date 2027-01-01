@@ -1,6 +1,6 @@
 `ifndef AXI_ENVIRONMENT_SV
 `define AXI_ENVIRONMENT_SV
-class axi_environment extends uvm_environment;
+class axi_environment extends uvm_env;
 	`uvm_component_utils(axi_environment)
 
 	axi_agent		agent;
@@ -21,7 +21,7 @@ class axi_environment extends uvm_environment;
 	virtual function void connect_phase (uvm_phase phase);
 		super.connect_phase(phase);
 		agent.ap.connect(scb.fifo.analysis_export);
-		agent.ap.connect(cov.analysis_export);
+		agent.ap.connect(cg.analysis_export);
 	endfunction : connect_phase	
 endclass : axi_environment
 `endif

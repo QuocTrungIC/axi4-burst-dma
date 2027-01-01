@@ -25,7 +25,7 @@ class axi_test extends uvm_test;
 	endfunction : end_of_elaboration_phase
 //Run
 	virtual task run_phase (uvm_phase phase);
-		phase.rais_objection(this);
+		phase.raise_objection(this);
 	  //Sequence
 	  	seq 		= axi_sequence::type_id::create("seq");
 	  	pos_seq 	= axi_pos_seq::type_id::create("pos_seq");
