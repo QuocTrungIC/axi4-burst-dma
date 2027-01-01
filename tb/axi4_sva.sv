@@ -39,17 +39,17 @@ module axi_sva #(
 
   	property p_rst_valid;
   		@(posedge ACLK) 
-  			($rose(ARESETn)) |=> (!ARVALID && !RVALID);
+  			($rose(ARESETn)) |-> (!ARVALID && !RVALID);
   	endproperty
   //2. AR channel
   	property p_ar_hold;
-  		@(posedge ACLK) 
+  		@(posedge ACLK) disable iff (!ARESETn)
   			(ARVALID && !ARREADY) |=> (ARVALID);
   	endproperty
 
   	property p_ar_stable;
   		@(posedge ACLK) disable iff (!ARESETn)
-  			(ARVALID && !ARREADY) |-> $stable({ARADDR, ARLEN, ARBURST, ARBURST}); 
+  			(ARVALID && !ARREADY) |=> $stable({ARADDR, ARLEN, ARSIZE, ARBURST}); 
   	endproperty
   //3. R channel
   	property p_r_hold;
@@ -59,7 +59,7 @@ module axi_sva #(
 
   	property p_r_stable;
   		@(posedge ACLK) disable iff (!ARESETn)
-  			(RVALID && !RREADY) |-> $stable({RDATA, RRESP, RLAST});
+  			(RVALID && !RREADY) |=> $stable({RDATA, RRESP, RLAST});
   	endproperty
   //4. Function
   	property p_4kb_bound;

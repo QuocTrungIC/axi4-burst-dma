@@ -69,9 +69,10 @@ class axi_driver extends uvm_driver #(axi_seq_item);
 	  	while (!vif.cb_drv.RREADY)		@(vif.cb_drv);										//wait RREADY
 		for (int i = 0; i <= captured_len; i++) begin
 			if (item.r_wait_cycles > 0) begin												//Law: mustn't transfer any transactions
-				vif.cb_drv.RVALID		<= 1'b1;
+				vif.cb_drv.RVALID		<= 1'b0;
 				repeat (item.r_wait_cycles)	@(vif.cb_drv);
 			end
+			vif.cb_drv.RVALID		<=  1'b1;
 			vif.cb_drv.RDATA		<= 	(32'hA500_0000 ^ (captured_addr + i*4));			//Stimulus DDR: (captured_addr + i*4): ARBURST = INCR (+4 bytes) and 32'hA500_0000^... (XOR gate - mix bit with 0 -> it will be easily when you see the waveform) 
 			vif.cb_drv.RRESP 		<=  (item.inj_rresp_slverr && (i == 0)) ? 2'b10 : 2'b00;		//Neg-Law: test variable inj_rresp_slverr
 			vif.cb_drv.start 		<=  (item.inj_start_busy == 1'b1);						//Neg-Law; set start = 1, but DUT must ignore it and mustn't change Address

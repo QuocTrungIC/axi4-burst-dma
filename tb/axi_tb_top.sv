@@ -52,6 +52,9 @@ module axi_tb_top;
 //Reset
 	initial begin
 		axi_vif.ARESETn = 1'b0;
+    	axi_vif.RVALID  = 1'b0;
+    	axi_vif.ARREADY = 1'b0;
+    	axi_vif.start   = 1'b0;
 		#25;
 		axi_vif.ARESETn = 1'b1;
 	end
