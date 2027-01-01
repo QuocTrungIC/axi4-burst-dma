@@ -11,15 +11,16 @@ module axi_tb_top;
 	axi4_if #(32, 32, 256) axi_vif (ACLK);
 //DUT
 	axi4_dma_master dut (
-		.axi 	(axi_vif.DUT)
+		.current_state		(current_state),
+		.axi 				(axi_vif.DUT)
 	);
 //Assertion
-	axi_sva u_sva(
+	axi_sva u_sva(	
 	  //Global
 	  	.ACLK				(axi_vif.ACLK),
 	  	.ARESETn			(axi_vif.ARESETn),
 	  //Control
-		.start				(axi_vif.start)
+		.start				(axi_vif.start),
 		.cfg_base_addr		(axi_vif.cfg_base_addr),
 		.cfg_burst_len		(axi_vif.cfg_burst_len),
 	  //Status

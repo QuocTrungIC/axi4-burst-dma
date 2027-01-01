@@ -46,7 +46,6 @@ class axi_scoreboard extends uvm_scoreboard;
 	endfunction : report_phase
 //Check
 	virtual function void check_transaction (axi_seq_item item);
-		total_trans++;
 		bit [31:0] 	exp_addr;
 		bit [7:0]  	exp_len;
 		int  		exp_beats;
@@ -54,8 +53,9 @@ class axi_scoreboard extends uvm_scoreboard;
 		bit [1:0]  	exp_ar_burst = 2'b01;
 
 		bit [31:0]	exp_data;
-		bit			burst_ok 	 = 1'b1;
+		bit			burst_ok 	 = 1'b1;		
 	  //Calculate
+	  	total_trans++;
 	  	exp_addr 	= item.cfg_base_addr;
 	  	exp_len   	= item.cfg_burst_len;
 		exp_beats 	= int'(item.cfg_burst_len) + 1;

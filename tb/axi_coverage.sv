@@ -30,15 +30,14 @@ class axi_coverage extends uvm_subscriber #(axi_seq_item);
 
 		cg_rresp:		coverpoint burst_rresp {
 			bins okay		= {2'b00};
-			bins not_okay	= {2'b10; 2'b11};
+			bins not_okay	= {2'b10, 2'b11};
 		}
   //Cross
   		cx_len_wait		: cross cg_arlen, cg_ar_wait;
   		
-  		cx_4kb_bound	: cross cg_ar_len, cg_addr_zone{
-  			ignore_bins over_4kb = (binsof(cg_arlen.long_b) ||
-  									binsof(cg_arlen.max_b)) &&
-  									binsof(cg_addr_zone.page_nearly);
+  		cx_4kb_bound	: cross cg_arlen, cg_addr_zone{
+  			ignore_bins over_4kb = (binsof(cg_arlen.long_b) || binsof(cg_arlen.max_b))
+  						                       && binsof(cg_addr_zone.page_nearly);
   		}
   	endgroup : axi_cg
 //Constructor
@@ -54,7 +53,7 @@ class axi_coverage extends uvm_subscriber #(axi_seq_item);
 		foreach (t.rresp[i]) begin
 			if (t.rresp[i] != 2'b00) begin
 				burst_rresp = t.rresp[i];
-				break
+				break;
 			end
 		end
 		
@@ -63,7 +62,7 @@ class axi_coverage extends uvm_subscriber #(axi_seq_item);
 //Report
 	virtual function void report_phase (uvm_phase phase);
 		super.report_phase(phase);
-		`uvm_info(get_type_name(), $sformatf("Functional Coverage: %%0.2f", axi_cg.get_inst_coverage()), UVM_LOW)
+		`uvm_info(get_type_name(), $sformatf("Functional Coverage: %0.2f%%	", axi_cg.get_inst_coverage()), UVM_LOW)
 	endfunction : report_phase
 endclass : axi_coverage
 `endif
