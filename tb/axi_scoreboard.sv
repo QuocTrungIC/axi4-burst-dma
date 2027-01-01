@@ -9,7 +9,7 @@ class axi_scoreboard extends uvm_scoreboard;
 	int match 		  = 0;
 	int mismatch 	  = 0;
 	
-	int total_beat    = 0;
+	int total_beats   = 0;
 	int rresp_err_cnt = 0;
   //Internal
 //Constructor
@@ -46,18 +46,19 @@ class axi_scoreboard extends uvm_scoreboard;
 	endfunction : report_phase
 //Check
 	virtual function void check_transaction (axi_seq_item item);
+		total_trans++;
 		bit [31:0] 	exp_addr;
 		bit [7:0]  	exp_len;
 		int  		exp_beats;
 		bit [2:0]  	exp_ar_size  = 3'b010;
-		bit [1:0]  	exp_ar_burst = 2'b10;
+		bit [1:0]  	exp_ar_burst = 2'b01;
 
 		bit [31:0]	exp_data;
 		bit			burst_ok 	 = 1'b1;
 	  //Calculate
-	  	exp_addr 	<= item.cfg_base_addr;
-	  	exp_len   	<= item.cfg_burst_len;
-		exp_beats 	<= int'(item.cfg_burst_len) + 1;
+	  	exp_addr 	= item.cfg_base_addr;
+	  	exp_len   	= item.cfg_burst_len;
+		exp_beats 	= int'(item.cfg_burst_len) + 1;
 	  //AR channel
 	  	if (item.araddr != exp_addr || item.arlen != exp_len 
 	  			|| item.arsize != exp_ar_size || item.arburst != exp_ar_burst) begin
@@ -65,7 +66,7 @@ class axi_scoreboard extends uvm_scoreboard;
 	  		mismatch++;
 	  		`uvm_error(get_type_name(), $sformatf(
 	  		"[AR MISMATCH] Exp(addr=0x%08h len=%0d size=%0b burst=%0b) | Act(addr=0x%08h len=%0d size=%0b burst=%0b)",
-	  							exp_addr, exp_len, exp_arsize, exp_arburst,
+	  							exp_addr, exp_len, exp_ar_size, exp_ar_burst,
 	  							item.araddr, item.arlen, item.arsize, item.arburst))
 	  	end	
 	  //Beat count
@@ -77,17 +78,17 @@ class axi_scoreboard extends uvm_scoreboard;
 				exp_beats, item.rdata.size(), item.sram_rd_data.size()))
 		end
 	  //R channel
-	  	for (int i = 0; i < exp_lens; i++) begin
+	  	for (int i = 0; i < exp_beats; i++) begin
 	  		total_beats++;
 	  		exp_data = 32'hA500_0000 ^ (exp_addr + i * 4);
 
 	  		if (i < item.rresp.size() && item.rresp[i] != 2'b00) 		
 	  			rresp_err_cnt++;
 	  			
-	  		if (i < item.rresp.size() && item.rdata[i] !== exp_data) begin
+	  		if (i < item.rdata.size() && item.rdata[i] !== exp_data) begin
 	  			burst_ok = 1'b0;
 	  			mismatch++;
-	  			uvm_error(get_type_name(), $sformatf(
+	  			`uvm_error(get_type_name(), $sformatf(
 	  			"[RDATA MISMATCH] Beat %0d | Exp=0x%08h Act=0x%08h",
 	  								i, exp_data, item.rdata[i]))
 	  		end
