@@ -16,7 +16,7 @@ class axi_rand_seq extends axi_sequence;
 				ar_wait_cycles		== 0;
 				r_wait_cycles		== 0;
 			}) `uvm_fatal(get_type_name(), "[AXI RAND SEQ] - Can't Randomize")
-			finish_item(seq);
+			finish_item(req);
 		end
 	  //Stall Random
 	  	for (int i = 0; i < 50; i++) begin
