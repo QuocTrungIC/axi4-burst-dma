@@ -56,26 +56,25 @@ class axi_driver extends uvm_driver #(axi_seq_item);
 		
 	  //SEND_AR
 	  	vif.cb_drv.start			<=  1'b0;
-	  	while (!vif.cb_drv.ARVALID)		@(vif.cb_drv);			//wait ARVALID
-	  	repeat (item.ar_wait_cycles)	@(vif.cb_drv);			//Law: mustn't transfer any transactions
+	  	while (!vif.cb_drv.ARVALID)		@(vif.cb_drv);										//wait ARVALID
+	  	repeat (item.ar_wait_cycles)	@(vif.cb_drv);										//Law: mustn't transfer any transactions
 		vif.cb_drv.ARREADY			<=  1'b1;
 		captured_addr 				 = 	vif.cb_drv.ARADDR;
 		captured_len 				 = 	vif.cb_drv.ARLEN;
 		@(vif.cb_drv);
-		vif.cb_drv.start 			<= (item.inj_start_busy == 1'b1);		//Neg-Law; set start = 1, but DUT must ignore it and mustn't change Address
+		vif.cb_drv.start 			<= (item.inj_start_busy == 1'b1);						//Neg-Law; set start = 1, but DUT must ignore it and mustn't change Address
 		vif.cb_drv.ARREADY			<=  1'b0;
 			
 	  //RECV_R
-	  	while (!vif.cb_drv.RREADY)		@(vif.cb_drv);			//wait RREADY
-		vif.cb_drv.RVALID			<=  1'b1;
+	  	while (!vif.cb_drv.RREADY)		@(vif.cb_drv);										//wait RREADY
 		for (int i = 0; i <= captured_len; i++) begin
-			if (item.r_wait_cycles > 0) begin			//Law: mustn't transfer any transactions
-				vif.cb_drv.RVALID		<= 1'b0;
+			if (item.r_wait_cycles > 0) begin												//Law: mustn't transfer any transactions
+				vif.cb_drv.RVALID		<= 1'b1;
 				repeat (item.r_wait_cycles)	@(vif.cb_drv);
 			end
-			vif.cb_drv.RDATA		<= 	(32'hA500_0000 ^ (captured_addr + i*4));		//Stimulus DDR: (captured_addr + i*4): ARBURST = INCR (+4 bytes) and 32'hA500_0000^... (XOR gate - mix bit with 0 -> it will be easily when you see the waveform) 
+			vif.cb_drv.RDATA		<= 	(32'hA500_0000 ^ (captured_addr + i*4));			//Stimulus DDR: (captured_addr + i*4): ARBURST = INCR (+4 bytes) and 32'hA500_0000^... (XOR gate - mix bit with 0 -> it will be easily when you see the waveform) 
 			vif.cb_drv.RRESP 		<=  (item.inj_rresp_slverr && (i == 0)) ? 2'b10 : 2'b00;		//Neg-Law: test variable inj_rresp_slverr
-			vif.cb_drv.start 		<=  (item.inj_start_busy == 1'b1);		//Neg-Law; set start = 1, but DUT must ignore it and mustn't change Address
+			vif.cb_drv.start 		<=  (item.inj_start_busy == 1'b1);						//Neg-Law; set start = 1, but DUT must ignore it and mustn't change Address
 			vif.cb_drv.RLAST		<= 	(i == captured_len);
 				 
 			do 
@@ -96,7 +95,7 @@ class axi_driver extends uvm_driver #(axi_seq_item);
 		vif.cb_drv.sram_rd_en 		<= 1'b0;
 		@(vif.cb_drv);
 	//---------------------------------------------------------
-	  	`uvm_info(get_type_name(), $sformatf("[Complete Driver] - Mode: Read | Addr=0x%08h Beat=%0b",
+	  	`uvm_info(get_type_name(), $sformatf("[Complete Driver] - Mode: Read | Addr=0x%08h Beat=%0d",
 	  											captured_addr,  captured_len), UVM_LOW)
 	endtask : drive_transfer
 endclass : axi_driver
